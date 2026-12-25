@@ -1,0 +1,27 @@
+---
+import data from '../data/results.json';
+const { streaming: s, decoders: d } = data;
+type Row = Record<string, any>;
+const ranked = (s.rows as Row[]).filter((r) => !r.ref), control = (s.rows as Row[]).filter((r) => r.ref);
+const best = (k: string, up: boolean) => { const v = ranked.map((r) => r[k]); return up ? Math.max(...v) : Math.min(...v); };
+const arrow = (up: boolean) => (up ? '↑' : '↓'), show = (r: Row, c: Row) => r[c.key].toFixed(c.digits) + (c.suffix ?? '');
+const width = (r: Row, c: Row) => `--w:${(r[c.key] / c.max * 100).toFixed(1)}%`;
+const decoders = [{ key: 'psnr', label: 'PSNR', up: true }, { key: 'warp', label: 'Warping error', up: false }];
+---
+<section class="band" id="results">
+  <h2>Numbers<i class="slot" data-slot></i></h2>
+  <p class="lead">The same overall score as with a 3D VAE, less colour leakage, and characters that keep their build.</p>
+  <div class="card"><table class="board wide-only">
+    <thead><tr><th scope="col">Streaming, four steps</th>{s.columns.map((c) => <th scope="col">{c.label}{'\u00a0'}{arrow(c.up)}</th>)}</tr></thead>
+    <tbody>{ranked.map((r) => <tr class:list={{ ours: r.ours }}><th scope="row">{r.name} <small>{r.size}</small></th>{s.columns.map((c) => <td><b class:list={{ best: r[c.key] === best(c.key, c.up) }}>{show(r, c)}</b><i style={width(r, c)}></i></td>)}</tr>)}</tbody>
+    <tbody class="control">{control.map((r) => <tr><th scope="row">{r.name} <small>{r.size}</small></th>{s.columns.map((c) => <td><b>{show(r, c)}</b><i style={width(r, c)}></i></td>)}</tr>)}</tbody>
+  </table>
+  <div class="narrow-only">{s.columns.map((c) => <div class="metric"><h3>{c.label} {arrow(c.up)}</h3>{[...ranked, ...control].map((r) => <p class:list={{ ours: r.ours, control: r.ref }}><span>{r.name} <small>{r.size}</small></span><i style={width(r, c)}></i><b class:list={{ best: !r.ref && r[c.key] === best(c.key, c.up) }}>{show(r, c)}</b></p>)}</div>)}</div></div>
+  <p class="note">{s.note}</p>
+  <div class="card"><table class="board wide-only">
+    <thead><tr><th scope="col">Decoding 720p</th><th scope="col">Time, relative{'\u00a0'}↓</th><th scope="col">Parameters</th>{decoders.map((c) => <th scope="col">{c.label}{'\u00a0'}{arrow(c.up)}</th>)}</tr></thead>
+    <tbody>{(d.rows as Row[]).map((r) => <tr class:list={{ ours: r.ours }}><th scope="row">{r.name}</th><td class="long"><div><i style={`--w:${(r.time * 100).toFixed(1)}%`}></i><b class:list={{ best: r.ours }}>{r.times}</b></div></td><td>{r.params}</td>{decoders.map((c) => <td><b class:list={{ best: r.ours }}>{r[c.key].toFixed(2)}</b></td>)}</tr>)}</tbody>
+  </table>
+  <div class="narrow-only"><div class="metric"><h3>Decoding time at 720p, relative ↓</h3>{(d.rows as Row[]).map((r) => <p class:list={{ ours: r.ours }}><span>{r.name}</span><i style={`--w:${(r.time * 100).toFixed(1)}%`}></i><b class:list={{ best: r.ours }}>{r.times}</b></p>)}</div>{decoders.map((c) => <div class="metric"><h3>{c.label} {arrow(c.up)}</h3>{(d.rows as Row[]).map((r) => <p class:list={{ ours: r.ours, plain: true }}><span>{r.name}</span><b class:list={{ best: r.ours }}>{r[c.key].toFixed(2)}</b></p>)}</div>)}</div></div>
+  <p class="note">{d.note}</p>
+</section>

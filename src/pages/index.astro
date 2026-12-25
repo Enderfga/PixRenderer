@@ -1,0 +1,48 @@
+---
+import '../styles/site.css';
+import Seo from '../components/Seo.astro';
+import Hero from '../components/Hero';
+import Film from '../components/Film';
+import Lanes from '../components/Lanes';
+import Stage from '../components/Stage';
+import Compare from '../components/Compare';
+import Method from '../components/Method';
+import Results from '../components/Results.astro';
+import Cite from '../components/Cite';
+import paper from '../data/paper.json';
+import mediaData from '../data/media.json';
+import results from '../data/results.json';
+import { asset } from '../lib/assets';
+const links = [{ label: 'Code', url: paper.codeUrl }, { label: 'Weights', url: paper.weightsUrl }, { label: 'Data', url: paper.datasetUrl }];
+const og = new URL(asset('brand/og.png'), Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{paper.title}</title><meta name="description" content={paper.description} /><meta name="theme-color" content="#e9eff7" />
+  <link rel="icon" type="image/svg+xml" href={asset('brand/favicon.svg')} /><link rel="alternate icon" type="image/png" href={asset('brand/favicon-64.png')} /><link rel="apple-touch-icon" href={asset('brand/touch-icon.png')} />
+  <meta property="og:title" content={paper.title} /><meta property="og:description" content={paper.description} /><meta property="og:type" content="website" /><meta property="og:image" content={og} /><meta name="twitter:card" content="summary_large_image" />
+  <Seo paper={paper} ogImage={og} />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"><div class="from"><a class="home" href="#top" aria-label="PixRenderer, top of the page"><img src={asset('brand/sun.svg')} alt="" width="30" height="30" /></a>
+    <a class="me" href={paper.home.url} aria-label={`Homepage of ${paper.home.label}`}><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path d="M3 9.2 10 3l7 6.2M5 8v8.5h10V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" /></svg><span>{paper.home.label}</span></a></div>
+    <nav aria-label="Release">{links.map((l) => <a href={l.url} target="_blank" rel="noreferrer">{l.label}</a>)}{paper.paperPath && <a href={paper.paperPath} target="_blank" rel="noreferrer">Paper</a>}</nav></header>
+  <main id="main">
+    <Hero client:load title={paper.title} strip={mediaData.hero} />
+    <Film client:load {...mediaData.film} />
+    <Lanes client:visible={{ rootMargin: '300px' }} base={results.lanes.base} stops={results.lanes.stops} tiles={mediaData.lane} stats={results.stats} />
+    <Stage client:visible={{ rootMargin: '300px' }} items={mediaData.stage} />
+    <Compare client:visible={{ rootMargin: '300px' }} groups={mediaData.compare} />
+    <Method client:visible={{ rootMargin: '300px' }} />
+    <Results />
+    <section class="band" id="cite"><h2>Cite<i class="slot" data-slot></i></h2><div class="card"><Cite client:visible bibtex={paper.bibtex} /></div></section>
+  </main>
+  <footer class="night"><div class="end-mark"><img src={asset('brand/lockup-open-dark.svg')} alt="PixRenderer" width="340" height="48" /><i class="slot end-dot" data-slot></i></div>
+    <p>{paper.authors.map((a, i) => <span class="who">{a.url ? <a href={a.url}>{a.name}</a> : a.name}<sup>{a.aff.join(',')}</sup>{i < paper.authors.length - 1 ? ', ' : ''}</span>)}</p>
+    <p>{paper.affiliations.map((a, i) => <span class="who"><sup>{i + 1}</sup>{a}{'  '}</span>)}</p></footer>
+  <script>import { goldenPixel } from '../lib/pixel'; goldenPixel();</script>
+</body>
+</html>

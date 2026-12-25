@@ -1,0 +1,170 @@
+{
+ "lanes": {
+  "base": {
+   "enc": 0.0943,
+   "pre": 0.0487,
+   "den": 0.3273,
+   "dec": 0.4489,
+   "per": 1
+  },
+  "stops": [
+   {
+    "key": "vae",
+    "tab": "3D VAE",
+    "enc": 0.0943,
+    "pre": 0.0487,
+    "den": 0.3273,
+    "dec": 0.4489,
+    "per": 1,
+    "line": "The 3D-VAE decoder takes longer than all four denoising steps together."
+   },
+   {
+    "key": "encoder",
+    "tab": "Our encoder",
+    "enc": 0.0034,
+    "pre": 0.0487,
+    "den": 0.3273,
+    "dec": 0.4489,
+    "per": 0.913,
+    "line": "A 5.47M encoder takes 96% less time."
+   },
+   {
+    "key": "readout",
+    "tab": "Our readout",
+    "enc": 0.0034,
+    "pre": 0.0487,
+    "den": 0.3269,
+    "dec": 0.0175,
+    "per": 0.4791,
+    "line": "A 26.7M readout turns the last hidden states into pixels. No VAE runs at inference."
+   }
+  ]
+ },
+ "stats": [
+  {
+   "value": "2.1×",
+   "text": "throughput on one GPU"
+  },
+  {
+   "value": "2.3×",
+   "text": "faster response to new structure"
+  },
+  {
+   "value": "46%",
+   "text": "less peak memory"
+  },
+  {
+   "value": "25.65 FPS",
+   "text": "at 1280×704 on two workstation GPUs",
+   "more": "Deployment setting: 8-bit weights, three steps per block after the first"
+  }
+ ],
+ "streaming": {
+  "columns": [
+   {
+    "key": "overall",
+    "label": "WorldDraft overall",
+    "up": true,
+    "digits": 2,
+    "max": 100
+   },
+   {
+    "key": "leak",
+    "label": "Colour leakage",
+    "up": false,
+    "digits": 2,
+    "suffix": "%",
+    "max": 100
+   },
+   {
+    "key": "long",
+    "label": "PROWBench, 30 s",
+    "up": true,
+    "digits": 2,
+    "max": 100
+   },
+   {
+    "key": "body",
+    "label": "Head-to-body error",
+    "up": false,
+    "digits": 4,
+    "max": 0.2
+   }
+  ],
+  "rows": [
+   {
+    "name": "PixRenderer",
+    "size": "5B",
+    "ours": true,
+    "overall": 60.38,
+    "leak": 38.96,
+    "long": 58.56,
+    "body": 0.0733
+   },
+   {
+    "name": "EdenLive",
+    "size": "5B",
+    "overall": 49.27,
+    "leak": 53.27,
+    "long": 48.64,
+    "body": 0.1861
+   },
+   {
+    "name": "SolarRenderer",
+    "size": "33B",
+    "overall": 64.11,
+    "leak": 78.91,
+    "long": 58.42,
+    "body": 0.0945
+   },
+   {
+    "name": "PixRenderer with a 3D VAE",
+    "size": "5B",
+    "ref": true,
+    "overall": 60.38,
+    "leak": 44.5,
+    "long": 58.73,
+    "body": 0.0764
+   }
+  ],
+  "note": "Three seeds. Bold compares the first three rows. EdenLive is built to start from a first frame. WorldDraft gives none, so there it starts from an empty one. PROWBench runs start it from a generated one."
+ },
+ "decoders": {
+  "note": "The other three are 3D VAEs. The Wan 3D VAE is better in LPIPS, and tiny latent decoders are faster with lower PSNR.",
+  "rows": [
+   {
+    "name": "Our readout",
+    "ours": true,
+    "time": 0.0389,
+    "params": "26.7M",
+    "psnr": 27.82,
+    "warp": 8.28,
+    "times": "1×"
+   },
+   {
+    "name": "LightVAE-Lite",
+    "time": 0.2382,
+    "params": "152.4M",
+    "psnr": 27.57,
+    "warp": 9.38,
+    "times": "6.1×"
+   },
+   {
+    "name": "LightVAE-Pro",
+    "time": 0.408,
+    "params": "346.1M",
+    "psnr": 27.68,
+    "warp": 9.5,
+    "times": "10.5×"
+   },
+   {
+    "name": "Wan 3D VAE",
+    "time": 1,
+    "params": "555.0M",
+    "psnr": 27.75,
+    "warp": 8.64,
+    "times": "25.7×"
+   }
+  ]
+ }
+}

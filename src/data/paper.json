@@ -1,0 +1,89 @@
+{
+  "title": "PixRenderer: VAE-Free Streaming Generative Reference Rendering",
+  "short": "PixRenderer",
+  "tagline": "Structure in. Pixels out.",
+  "description": "PixRenderer is a 5B streaming renderer that turns the structure video of a game engine, a simulator or an agent into finished 720p video while it is still arriving. It runs no VAE at inference.",
+  "home": {
+    "label": "Guian Fang",
+    "url": "https://enderfga.cn/"
+  },
+  "authors": [
+    {
+      "name": "Guian Fang",
+      "url": "https://enderfga.cn/",
+      "aff": [
+        1
+      ]
+    },
+    {
+      "name": "Dongyue Lu",
+      "aff": [
+        1
+      ]
+    },
+    {
+      "name": "Shengju Qian",
+      "aff": [
+        2
+      ]
+    },
+    {
+      "name": "Hanlin Chen",
+      "aff": [
+        2
+      ]
+    },
+    {
+      "name": "Dixuan Lin",
+      "aff": [
+        2
+      ]
+    },
+    {
+      "name": "Junchao Huang",
+      "aff": [
+        3,
+        4
+      ]
+    },
+    {
+      "name": "Lutao Jiang",
+      "aff": [
+        5
+      ]
+    },
+    {
+      "name": "Yuchao Gu",
+      "aff": [
+        1
+      ]
+    },
+    {
+      "name": "Xin Wang",
+      "aff": [
+        2
+      ]
+    },
+    {
+      "name": "Mike Zheng Shou",
+      "url": "https://sites.google.com/view/showlab",
+      "aff": [
+        1
+      ]
+    }
+  ],
+  "affiliations": [
+    "NUS",
+    "LIGHTSPEED",
+    "CUHK(SZ)",
+    "SLAI",
+    "HKUST(GZ)"
+  ],
+  "paperPath": "https://arxiv.org/abs/2612.41443",
+  "codeUrl": "https://github.com/Enderfga/PixRenderer",
+  "weightsUrl": "https://huggingface.co/Enderfga/PixRenderer",
+  "datasetUrl": "https://huggingface.co/datasets/Enderfga/PixRenderer-Data",
+  "contact": "guianfang@u.nus.edu",
+  "bibtex": "@misc{fang2026pixrenderer,\n  title  = {PixRenderer: VAE-Free Streaming Generative Reference Rendering},\n  author = {Fang, Guian and Lu, Dongyue and Qian, Shengju and\n            Chen, Hanlin and Lin, Dixuan and Huang, Junchao and\n            Jiang, Lutao and Gu, Yuchao and Wang, Xin and\n            Shou, Mike Zheng},\n  year   = {2026},\n  eprint = {2612.41443},\n  archivePrefix = {arXiv}\n}",
+  "weightsLabel": "Weights"
+}

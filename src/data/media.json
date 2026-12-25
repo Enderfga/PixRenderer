@@ -1,0 +1,157 @@
+{
+ "hero": {
+  "frames": 16,
+  "structure": "structure",
+  "looks": [
+   "morning",
+   "sunset",
+   "paint"
+  ]
+ },
+ "film": {
+  "src": "media/film/pixrenderer.mp4",
+  "poster": "media/film/poster.webp",
+  "seconds": 54
+ },
+ "lane": {
+  "in": "media/lane/in.webp",
+  "out": "media/lane/out.webp",
+  "tiles": 8
+ },
+ "stage": [
+  {
+   "key": "greybox",
+   "name": "Grey box",
+   "looks": [
+    "Morning",
+    "Sunset",
+    "Painted"
+   ]
+  },
+  {
+   "key": "semantic",
+   "name": "Semantic map",
+   "looks": [
+    "Neon",
+    "Snow",
+    "Dusk"
+   ]
+  },
+  {
+   "key": "drawing",
+   "name": "Line drawing",
+   "looks": [
+    "Woodblock",
+    "Above the clouds"
+   ],
+   "light": true
+  },
+  {
+   "key": "wireframe",
+   "name": "Wireframe",
+   "looks": [
+    "Clay",
+    "Night rain",
+    "Overgrown"
+   ]
+  },
+  {
+   "key": "points",
+   "name": "Point cloud",
+   "looks": [
+    "Jungle",
+    "Clay",
+    "Deep space"
+   ]
+  },
+  {
+   "key": "skeleton",
+   "name": "Skeleton",
+   "looks": [
+    "Clay",
+    "Robots"
+   ]
+  },
+  {
+   "key": "mesh",
+   "name": "Body mesh",
+   "looks": [
+    "Mars",
+    "Watercolour",
+    "Arctic"
+   ],
+   "light": true
+  }
+ ],
+ "compare": [
+  {
+   "key": "body",
+   "name": "Body shape",
+   "line": "One block figure in the middle, eight characters around it. Same first frames, prompts and seed. In EdenLive the blocks show through the bear, and the diver gets a barrel for a body.",
+   "note": "5B, streaming",
+   "columns": [
+    "EdenLive",
+    "PixRenderer"
+   ],
+   "walls": "media/body/eight"
+  },
+  {
+   "key": "colour",
+   "name": "Colour",
+   "line": "The structure has one set of colours and the prompt asks for another. Same prompt and seed, no first frame.",
+   "columns": [
+    "Structure",
+    "Wan2.1-VACE 14B",
+    "PixRenderer"
+   ],
+   "cases": [
+    {
+     "src": "media/colour/E04",
+     "name": "Ivory curtain, navy stripes",
+     "ask": [
+      "#efe9d8",
+      "#22366b"
+     ]
+    },
+    {
+     "src": "media/colour/C03",
+     "name": "Teal sweater, terracotta floor",
+     "ask": [
+      "#2f8f8a",
+      "#a9563d"
+     ]
+    },
+    {
+     "src": "media/colour/B08",
+     "name": "Deep blue machine, dark green belt, brown cartons",
+     "ask": [
+      "#1d3d8f",
+      "#1f5a34",
+      "#9b6a3f"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "minute",
+   "name": "One minute",
+   "line": "Both start from the same first frame and run for sixty seconds.",
+   "columns": [
+    "Structure",
+    "EdenLive",
+    "PixRenderer"
+   ],
+   "seek": true,
+   "cases": [
+    {
+     "src": "media/minute/008",
+     "name": "Night run"
+    },
+    {
+     "src": "media/minute/004",
+     "name": "Back street"
+    }
+   ]
+  }
+ ]
+}
