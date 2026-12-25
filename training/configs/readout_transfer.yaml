@@ -1,0 +1,13 @@
+# The readout moves to another transformer: a short run on windows captured with that transformer.
+out: runs/readout_transfer
+data: windows_final
+init: runs/readout/readout_060000.safetensors
+steps: 2000
+batch: 4
+rate: 7.5e-5
+warmup: 300
+ema: 0.994
+perceptual: 0.045
+seed: 7
+log_every: 50
+save_every: 500

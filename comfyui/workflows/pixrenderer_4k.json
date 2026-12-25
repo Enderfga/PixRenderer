@@ -1,0 +1,332 @@
+{
+ "last_node_id": 7,
+ "last_link_id": 6,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "PixRendererLoader",
+   "pos": [
+    40,
+    60
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "renderer",
+     "type": "PIXRENDERER",
+     "links": [
+      1
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PixRendererLoader"
+   },
+   "widgets_values": [
+    "streaming",
+    "Enderfga/PixRenderer",
+    "Wan-AI/Wan2.2-TI2V-5B"
+   ]
+  },
+  {
+   "id": 2,
+   "type": "LoadVideo",
+   "pos": [
+    40,
+    240
+   ],
+   "size": [
+    380,
+    300
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      2
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadVideo"
+   },
+   "widgets_values": [
+    "structure.mp4",
+    "image"
+   ],
+   "title": "Structure video"
+  },
+  {
+   "id": 3,
+   "type": "LoadImage",
+   "pos": [
+    40,
+    590
+   ],
+   "size": [
+    380,
+    320
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      3
+     ],
+     "slot_index": 0
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "widgets_values": [
+    "morning.jpg",
+    "image"
+   ],
+   "title": "First frame"
+  },
+  {
+   "id": 4,
+   "type": "PixRendererRender",
+   "pos": [
+    470,
+    60
+   ],
+   "size": [
+    460,
+    480
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "renderer",
+     "type": "PIXRENDERER",
+     "link": 1
+    },
+    {
+     "name": "structure",
+     "type": "VIDEO",
+     "link": 2
+    },
+    {
+     "name": "first_frame",
+     "type": "IMAGE",
+     "link": 3,
+     "shape": 7
+    },
+    {
+     "name": "reference_image",
+     "type": "IMAGE",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": [
+      4,
+      5
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PixRendererRender"
+   },
+   "widgets_values": [
+    "A restored classic camper van, cream above and turquoise below, with a chrome bumper, round red tail lights and two surfboards on the roof rack, drives along a winding coast road. On the left, behind a white railing, a wide clean beach of smooth pale golden sand with blue parasols runs beside the road all the way, then the turquoise sea with sailing boats. On the right, palm trees, round green bushes along a low white wall and a green hillside. Photorealistic, brilliant clear summer morning, deep blue sky with small white clouds, light grey asphalt. The camera follows the van from behind.",
+    1.0,
+    13,
+    "fixed",
+    false,
+    "stretch",
+    0
+   ]
+  },
+  {
+   "id": 5,
+   "type": "SaveVideo",
+   "pos": [
+    980,
+    60
+   ],
+   "size": [
+    560,
+    440
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 4
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "SaveVideo"
+   },
+   "widgets_values": [
+    "PixRenderer/render",
+    "auto",
+    "auto"
+   ]
+  },
+  {
+   "id": 6,
+   "type": "PixRendererUpscale",
+   "pos": [
+    470,
+    600
+   ],
+   "size": [
+    460,
+    150
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": [
+      6
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PixRendererUpscale"
+   },
+   "widgets_values": [
+    "Enderfga/PixRenderer",
+    "auto",
+    0,
+    "fixed"
+   ]
+  },
+  {
+   "id": 7,
+   "type": "SaveVideo",
+   "pos": [
+    980,
+    560
+   ],
+   "size": [
+    560,
+    440
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 6
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "SaveVideo"
+   },
+   "widgets_values": [
+    "PixRenderer/render_4k",
+    "auto",
+    "auto"
+   ]
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   0,
+   4,
+   0,
+   "PIXRENDERER"
+  ],
+  [
+   2,
+   2,
+   0,
+   4,
+   1,
+   "VIDEO"
+  ],
+  [
+   3,
+   3,
+   0,
+   4,
+   2,
+   "IMAGE"
+  ],
+  [
+   4,
+   4,
+   0,
+   5,
+   0,
+   "VIDEO"
+  ],
+  [
+   5,
+   4,
+   0,
+   6,
+   0,
+   "VIDEO"
+  ],
+  [
+   6,
+   6,
+   0,
+   7,
+   0,
+   "VIDEO"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {},
+ "version": 0.4
+}

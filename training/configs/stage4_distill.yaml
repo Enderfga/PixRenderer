@@ -1,0 +1,32 @@
+# Stage 4, second half: distillation on clips that the student renders itself.
+out: runs/stage4
+data: data
+negative_text: data/negative.safetensors
+student: runs/stage3/step_003840
+teacher: runs/stage4_adapt/step_000960
+weights: runs/stage2/step_034000                          # the critic starts from it, and it has the structure encoder
+appearance_encoder: weights/encoders/appearance_encoder.safetensors
+
+latents: 9
+steps: 1920
+critic_steps: 5                                           # critic updates before every update of the student
+last_step: 0.1
+rank: 256
+rate: 2.0e-6
+critic_rate: 4.0e-7
+ema: 0.9987
+guide_text: 3.0
+guide_structure: 0.5                                      # times the strength of the clip
+
+shares: {dense: 0.65, sparse: 0.35, none: 0.0}
+lengths: {121: 0.7, 161: 0.3}
+first_frame: 0.7
+drop_reference: 0.0
+drop_first_of_none: 0.0
+drop_structure: 0.0
+drop_text: 0.0
+
+workers: 2
+seed: 5
+log_every: 1
+save_every: 160

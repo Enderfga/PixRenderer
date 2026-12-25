@@ -1,0 +1,36 @@
+# Stage 2: the renderer becomes causal. Chunks of three latent frames read earlier chunks from a copy of the real clip.
+out: runs/stage2
+data: data
+empty_text: data/empty.safetensors
+weights: runs/stage1/step_080000
+structure_encoder: runs/stage1/step_080000/structure_encoder.safetensors
+appearance_encoder: weights/encoders/appearance_encoder.safetensors
+vision_encoder: weights/vision-encoder
+
+layout: history
+steps: 34000
+accumulate: 1
+rate: 4.0e-5
+rate_new: 8.0e-5
+warmup: 2000
+warmup_new: 1600
+decay_from: 28000
+decay_steps: 8000
+ema: 0.9995
+align_layer: 12
+align_weight: 0.5
+history_noise: 0.15                                       # the most noise that earlier chunks are given
+
+shares: {dense: 0.55, sparse: 0.30, none: 0.15}            # the aim. Our own clips came out at about 63:26:11
+lengths: {121: 0.7, 161: 0.3}
+first_frame: 0.7
+drop_reference: 0.12
+drop_first_of_none: 0.18
+drop_structure: 0.08
+drop_text: 0.10
+
+precision: bfloat16
+workers: 2
+seed: 2
+log_every: 10
+save_every: 2000

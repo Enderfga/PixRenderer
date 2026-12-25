@@ -1,0 +1,57 @@
+--- a/eval/prowbench_eval/vlm_judge.py
++++ b/eval/prowbench_eval/vlm_judge.py
+@@ -120,11 +120,13 @@
+ class Judge:
+     def __init__(self, backend="hf", model=None, device="cuda:0", cache_dir=".judge_cache", base_url=None,
+                  api_key=None, max_new_tokens=512, dtype="bfloat16", enable_thinking=None):
++        if backend == "hf" and os.environ.get("PROW_JUDGE_BACKEND") == "vllm":
++            backend = "vllm"
+         self.backend, self.model_name, self.device = backend, model, device
+         self.cache_dir = Path(cache_dir); self.cache_dir.mkdir(parents=True, exist_ok=True)
+         self.max_new_tokens = max_new_tokens
+         self.enable_thinking = enable_thinking
+-        self._hf = None; self.base_url, self.api_key, self.dtype = base_url, api_key, dtype
++        self._hf = None; self._vllm = None; self.base_url, self.api_key, self.dtype = base_url, api_key, dtype
+ 
+     def _hf_load(self):
+         import torch
+@@ -153,6 +155,20 @@
+             gen = net.generate(**inputs, max_new_tokens=self.max_new_tokens, do_sample=False)
+         return proc.batch_decode(gen[:, inputs.input_ids.shape[1]:], skip_special_tokens=True)[0]
+ 
++    def _ask_vllm(self, frames, prompt, json_only=False) -> str:
++        from PIL import Image
++        from vllm import LLM, SamplingParams
++        from vllm.sampling_params import StructuredOutputsParams
++        if self._vllm is None:
++            self._vllm = LLM(model=self.model_name, dtype=self.dtype, max_model_len=16384, max_num_seqs=64,
++                             gpu_memory_utilization=0.88, enable_prefix_caching=False, limit_mm_per_prompt={"image": 64})
++        content = [{"type": "image_pil", "image_pil": Image.fromarray(im).convert("RGB")} for _, im in frames]
++        content.append({"type": "text", "text": prompt})
++        params = SamplingParams(temperature=0, max_tokens=self.max_new_tokens,
++                                structured_outputs=StructuredOutputsParams(json_object=True) if json_only else None)
++        extra = {} if self.enable_thinking is None else {"chat_template_kwargs": {"enable_thinking": self.enable_thinking}}
++        return self._vllm.chat([[{"role": "user", "content": content}]], params, use_tqdm=False, **extra)[0].outputs[0].text
++
+     def _ask_openai(self, frames, prompt) -> str:
+         import urllib.request
+         content = [{"type": "image_url", "image_url": {"url": "data:image/png;base64," + _png_b64(im)}} for _, im in frames]
+@@ -180,9 +196,16 @@
+             if rec.get("parsed", {}).get("_parse_error"):
+                 raise JudgeResponseError(f"Cached judge JSON parsing failed: {cp}")
+             return rec
+-        raw = self._ask_hf(frames, prompt) if self.backend == "hf" else self._ask_openai(frames, prompt)
++        ask = dict(hf=self._ask_hf, vllm=self._ask_vllm).get(self.backend, self._ask_openai)
++        raw = ask(frames, prompt)
+         try:
+-            parsed = extract_json(raw)
++            try:
++                parsed = extract_json(raw)
++            except ValueError:
++                if self.backend != "vllm":
++                    raise
++                raw = self._ask_vllm(frames, prompt, json_only=True)   # once more, with JSON enforced
++                parsed = extract_json(raw)
+         except ValueError as e:          # not valid JSON (json.JSONDecodeError is a ValueError); other errors propagate
+             parsed = {"_parse_error": str(e)}
+         rec = dict(raw=raw, parsed=parsed, model=self.model_name, backend=self.backend, prompt=prompt,

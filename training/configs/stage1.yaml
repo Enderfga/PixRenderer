@@ -1,0 +1,36 @@
+# Stage 1: Wan2.2-TI2V-5B learns to follow a structure video. Every frame sees the whole clip.
+out: runs/stage1
+data: data                                                # from tools.encode_samples
+empty_text: data/empty.safetensors                        # from tools.encode_text
+weights: weights/wan                                      # the transformer files of Wan-AI/Wan2.2-TI2V-5B
+structure_encoder: weights/training/structure_encoder_init.safetensors
+appearance_encoder: weights/encoders/appearance_encoder.safetensors
+vision_encoder: weights/vision-encoder                    # from VAST-AI/EdenLive, used for the alignment loss
+
+layout: clip
+steps: 80000
+accumulate: 1
+rate: 6.0e-5
+rate_new: 2.0e-4                                          # for the encoder and the other new parts
+warmup: 6000
+warmup_new: 3200
+decay_from: null
+decay_steps: 24000
+ema: 0.9995
+align_layer: 12
+align_weight: 0.5
+history_noise: 0.0
+
+shares: {dense: 0.55, sparse: 0.30, none: 0.15}            # the aim. Our own clips came out at about 63:26:11
+lengths: {121: 0.7, 161: 0.3}                             # frames per clip
+first_frame: 0.7                                          # the reference is the first frame, otherwise another image
+drop_reference: 0.12
+drop_first_of_none: 0.18
+drop_structure: 0.08
+drop_text: 0.10
+
+precision: float32
+workers: 2
+seed: 1
+log_every: 10
+save_every: 8000

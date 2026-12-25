@@ -1,0 +1,13 @@
+# The readout from scratch, on trajectories of a streaming few-step model.
+out: runs/readout
+data: windows                                             # from tools.capture_readout
+init: null
+steps: 60000
+batch: 4                                                  # windows per GPU
+rate: 4.5e-4
+warmup: 200
+ema: 0.994
+perceptual: 0.045
+seed: 6
+log_every: 100
+save_every: 5000

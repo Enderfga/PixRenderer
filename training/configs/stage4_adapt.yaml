@@ -1,0 +1,24 @@
+# Stage 4, first half: the stage 2 model learns to score clips that are noisy throughout.
+out: runs/stage4_adapt
+data: data
+empty_text: data/empty.safetensors
+weights: runs/stage2/step_034000
+appearance_encoder: weights/encoders/appearance_encoder.safetensors
+
+latents: 15                                               # latent frames of a clip that are used
+steps: 960
+rank: 256
+rate: 2.0e-5
+
+shares: {dense: 0.65, sparse: 0.35, none: 0.0}
+lengths: {121: 0.7, 161: 0.3}
+first_frame: 0.7
+drop_reference: 0.0
+drop_first_of_none: 0.0
+drop_structure: 0.08
+drop_text: 0.10
+
+workers: 2
+seed: 4
+log_every: 1
+save_every: 160

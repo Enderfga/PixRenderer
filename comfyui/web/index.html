@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixRenderer</title>
+<link rel="icon" href="/api/pixrenderer/static/favicon.svg">
+<style>
+  @font-face { font-family: Figtree; src: url(/api/pixrenderer/static/Figtree-Variable.woff2) format("woff2");
+    font-weight: 300 900; }
+  :root { --ink: #3570bc; --deep: #295ea3; --text: #374a5d; --mute: #51627a; --line: #cfdded; --card: #f7fafd;
+    --wash: #e2ebf6; --run: linear-gradient(90deg, #2bb3b8, #3662b8); color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font: 450 15px/1.5 Figtree, system-ui, sans-serif; color: var(--text);
+    background: linear-gradient(180deg, #d9e4f4, #e9eff7 45%, #dcecee) fixed; -webkit-font-smoothing: antialiased; }
+  header { display: flex; align-items: center; gap: 26px; padding: 22px 36px 8px; }
+  header img { height: 44px; display: block; }
+  header p { margin: 0; font-size: 21px; font-weight: 600; color: var(--ink); letter-spacing: -.01em; }
+  .count { margin-left: auto; text-align: right; line-height: 1.1; color: var(--mute); font-weight: 550; }
+  .count b { font-size: 34px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em; }
+  main { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2.15fr); gap: 28px;
+    padding: 14px 36px 40px; max-width: 1680px; margin: auto; align-items: start; }
+  h2 { margin: 0 0 8px; font-size: 17px; font-weight: 680; color: var(--ink); display: flex; gap: 10px;
+    align-items: baseline; }
+  h2 span { font-size: 14px; font-weight: 500; color: var(--mute); }
+  .frame { position: relative; width: 100%; aspect-ratio: 20 / 11; border-radius: 10px; overflow: hidden;
+    background: var(--wash); box-shadow: 0 0 0 1px var(--line), 0 14px 34px rgba(53, 112, 188, .14); }
+  .frame > video, .frame > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .drop { cursor: pointer; }
+  .drop.over { box-shadow: 0 0 0 3px var(--ink); }
+  .hint { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px;
+    padding: 20px; text-align: center; color: var(--mute); }
+  .hint b { color: var(--deep); font-size: 19px; font-weight: 650; }
+  .inset { position: absolute; right: 10px; bottom: 10px; width: 36%; padding: 0; border: 0; border-radius: 6px;
+    overflow: hidden; box-shadow: 0 0 0 2px #f7fafd, 0 6px 16px rgba(15, 31, 56, .3); }
+  .inset img { display: block; width: 100%; aspect-ratio: 20 / 11; object-fit: cover; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+  .set { display: flex; gap: 8px; align-items: center; margin-right: 12px; color: var(--mute); font-weight: 550; }
+  button, .btn { font: inherit; font-weight: 600; color: var(--deep); background: var(--card);
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+  button:hover, .btn:hover { border-color: var(--ink); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  :focus-visible, .btn:focus-within { outline: 3px solid rgba(53, 112, 188, .45); outline-offset: 2px; }
+  .btn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pick { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
+  .pick button { border: 0; border-radius: 0; background: none; }
+  .pick button[aria-pressed=true] { background: var(--ink); color: #f7fafd; }
+  #render { margin-left: auto; padding: 11px 38px; font-size: 18px; font-weight: 680; color: #f7fafd; border: 0;
+    background: #3570bc; }
+  #render:hover:not(:disabled) { background: var(--deep); }
+  textarea { width: 100%; height: 116px; padding: 12px 14px; resize: vertical; border-radius: 10px; font: inherit;
+    border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  input[type=number] { width: 124px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font: inherit; }
+  input[type=range] { width: 130px; accent-color: var(--ink); }
+  output { min-width: 2.4em; font-variant-numeric: tabular-nums; color: var(--deep); font-weight: 650; }
+  .bar { height: 5px; margin: 12px 0 20px; border-radius: 3px; background: #cddbec; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; background: var(--run); clip-path: inset(0 100% 0 0); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .card { padding: 0; border: 0; background: none; text-align: left; font-size: 13px; color: var(--mute); }
+  .card img { display: block; width: 100%; aspect-ratio: 20 / 11; object-fit: cover; border-radius: 6px;
+    box-shadow: 0 0 0 1px var(--line); margin-bottom: 4px; }
+  .card[aria-pressed=true] img { box-shadow: 0 0 0 3px var(--ink); }
+  .card[aria-pressed=true] { color: var(--deep); }
+  .split { position: absolute; top: 0; bottom: 0; width: 28px; margin-left: -14px; padding: 0; border: 0;
+    background: linear-gradient(#f7fafd 0 0) center / 3px 100% no-repeat; cursor: ew-resize; touch-action: none; }
+  .split::after { content: ""; position: absolute; left: 4px; top: calc(50% - 10px); width: 20px; height: 20px;
+    border-radius: 4px; background: #f7fafd; box-shadow: 0 1px 6px rgba(15, 31, 56, .4); }
+  #msg { min-height: 22px; margin-top: 12px; color: var(--mute); }
+  #msg.error { color: #a3352b; font-weight: 600; }
+  a { color: var(--deep); }
+  [hidden] { display: none !important; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 12px 18px 30px; }
+    header { flex-wrap: wrap; padding: 18px 18px 6px; gap: 12px 20px; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="/api/pixrenderer/static/lockup.svg" alt="PixRenderer">
+  <p>Structure in. Pixels out.</p>
+  <div class="count"><b id="frames">0</b> <span id="of">frames</span><br><span id="stage">ready</span></div>
+</header>
+
+<main>
+  <section>
+    <h2>Structure <span id="length"></span></h2>
+    <div class="frame drop" id="drop">
+      <video id="structure" muted playsinline loop preload="auto" hidden></video>
+      <div class="hint" id="inHint"><b>Drop any structure video</b>
+        <span>grey box, semantic map, depth, drawing, point cloud, skeletons or body mesh</span></div>
+      <button class="inset" id="inset" title="Change the image" hidden><img id="image" alt="The image that sets the look"></button>
+    </div>
+    <div class="row">
+      <label class="btn">Video<input type="file" id="pickVideo" accept="video/*"></label>
+      <label class="btn">Image<input type="file" id="pickImage" accept="image/*"></label>
+      <button id="clear" disabled>Remove image</button>
+    </div>
+    <div class="row" id="roleRow" hidden>
+      <div class="set">Image is <div class="pick" id="role">
+        <button data-value="first" aria-pressed="true" title="Frame 0 of the video. It has to line up with the structure">the first frame</button>
+        <button data-value="reference" aria-pressed="false" title="It shows the look without being a frame">a reference</button></div></div>
+    </div>
+    <h2 style="margin-top: 28px">Examples</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section>
+    <h2>Video <span id="note">12 frames at a time, on this machine</span></h2>
+    <div class="frame" id="screen">
+      <canvas id="live" width="1280" height="704" hidden></canvas>
+      <video id="out" muted playsinline loop preload="auto" hidden></video>
+      <canvas id="under" width="1280" height="704" hidden></canvas>
+      <button class="split" id="split" role="slider" aria-label="Structure on the left, video on the right"
+        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></button>
+      <div class="hint" id="outHint"><b id="next">Pick an example to start</b><span>or drop your own structure video</span></div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <h2>Prompt <span>describe the finished video, not the structure.
+      <a href="https://github.com/Enderfga/PixRenderer/blob/main/docs/prompts.md" target="_blank">Guide</a></span></h2>
+    <textarea id="prompt" spellcheck="false" aria-label="Prompt"></textarea>
+    <div class="row">
+      <div class="set">Model <div class="pick" id="model">
+        <button data-value="streaming" aria-pressed="true" title="Any length, frames appear while it renders">Streaming</button>
+        <button data-value="fast" aria-pressed="false" title="Streaming with three steps instead of four after the first block">Fast</button>
+        <button data-value="offline" aria-pressed="false" title="All frames of a clip together. It needs 32 GB">Offline</button></div></div>
+      <label class="set">Strength <input type="range" id="strength" min="0.25" max="1" step="0.05" value="1">
+        <output id="strengthValue">1.00</output></label>
+      <label class="set">Seed <input type="number" id="seed" min="0" max="4294967295" value="0"></label>
+      <label class="set"><input type="checkbox" id="upscale"> Also in 4K</label>
+      <button id="render" disabled>Render</button>
+    </div>
+    <div id="msg" role="status"></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const client = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2);
+const FPS = 24, ROOT = "/api/pixrenderer";
+const state = { structure: null, image: null, total: 0, running: null, output: null };
+
+function say(text, error) { $("msg").textContent = text || ""; $("msg").className = error ? "error" : ""; }
+function ready() {
+  $("render").textContent = state.running ? "Stop" : "Render";
+  if (state.structure) {
+    $("next").textContent = state.running ? "The first frames are on their way" : $("prompt").value.trim() ? "Press Render" : "Write a prompt";
+    $("next").nextElementSibling.hidden = true;
+  }
+  $("render").disabled = !state.running && !(state.structure && $("prompt").value.trim());
+}
+function choice(id) { return $(id).querySelector("[aria-pressed=true]").dataset.value; }
+for (const id of ["role", "model"]) for (const b of $(id).children) b.onclick = () => {
+  for (const x of $(id).children) x.setAttribute("aria-pressed", x === b);
+  if (id === "model") $("note").textContent = b.dataset.value === "offline"
+    ? "all frames of a clip together, on this machine" : "12 frames at a time, on this machine";
+};
+
+// ---- inputs
+function showStructure(url) { $("structure").src = url; $("structure").hidden = false; $("inHint").hidden = true; showSplit(false); }
+function showImage(url) {
+  $("inset").hidden = $("roleRow").hidden = !url; $("clear").disabled = !url;
+  if (url) $("image").src = url;
+}
+$("structure").onloadedmetadata = () => {
+  $("length").textContent = `${$("structure").duration.toFixed(1)} s`;
+  if (!state.running) $("structure").play().catch(() => {});
+};
+async function upload(file) {
+  const form = new FormData(), dot = file.name.lastIndexOf(".");
+  const name = `${file.name.slice(0, dot).replace(/[^\w-]/g, "_")}-${Date.now()}${file.name.slice(dot)}`;
+  form.append("image", file, name); form.append("type", "input"); form.append("subfolder", "pixrenderer");
+  const r = await fetch("/api/upload/image", { method: "POST", body: form });
+  if (!r.ok) throw new Error(`The upload failed (${r.status}).`);
+  const j = await r.json();
+  return j.subfolder ? `${j.subfolder}/${j.name}` : j.name;
+}
+async function take(file) {
+  if (!file || state.running) return;
+  const video = !file.type.startsWith("image/");
+  try {
+    say("Uploading…"); mark(null);
+    const name = await upload(file), url = URL.createObjectURL(file);
+    if (video) { state.structure = name; showStructure(url); } else { state.image = name; showImage(url); }
+    say("");
+  } catch (e) { say(e.message, true); }
+  ready();
+}
+for (const id of ["pickVideo", "pickImage"]) $(id).onchange = e => { take(e.target.files[0]); e.target.value = ""; };
+$("clear").onclick = () => { state.image = null; showImage(null); };
+$("inset").onclick = e => { e.stopPropagation(); $("pickImage").click(); };
+$("drop").onclick = () => $("pickVideo").click();
+$("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = async e => {
+  e.preventDefault(); $("drop").classList.remove("over");
+  for (const f of [...e.dataTransfer.files]) await take(f);
+};
+$("prompt").oninput = ready;
+$("strength").oninput = () => { $("strengthValue").textContent = Number($("strength").value).toFixed(2); };
+
+function mark(id) { for (const c of $("cards").children) c.setAttribute("aria-pressed", c.dataset.id === id); }
+async function useExample(id) {
+  if (state.running) return;
+  const e = await (await fetch(`${ROOT}/examples/${id}`, { method: "POST" })).json();
+  mark(id); state.structure = e.structure; state.image = e.first;
+  showStructure(`${ROOT}/examples/${id}/structure`); showImage(`${ROOT}/examples/${id}/first`);
+  $("role").children[0].click(); $("prompt").value = e.prompt; $("seed").value = e.seed; say(""); ready();
+}
+async function loadExamples() {
+  for (const e of await (await fetch(`${ROOT}/examples`)).json()) {
+    const c = document.createElement("button"), img = new Image();
+    c.className = "card"; c.dataset.id = e.id; img.src = `${ROOT}/examples/${e.id}/first`; img.alt = "";
+    c.append(img, e.title); c.onclick = () => useExample(e.id); $("cards").append(c);
+  }
+}
+
+// ---- playing frames while they are rendered
+// Frames arrive in blocks. They are shown at the rate they arrive on average, and the structure video keeps pace.
+const live = { queue: [], shown: 0, came: 0, began: 0, due: 0, on: false };
+function startLive() { Object.assign(live, { queue: [], shown: 0, came: 0, began: 0, due: 0, on: true }); }
+function arrive(blob) {
+  const now = performance.now();
+  if (!live.came) { live.began = now; $("live").hidden = false; $("outHint").hidden = $("out").hidden = true; }
+  live.came++; live.queue.push(createImageBitmap(blob));
+}
+function pace() {  // milliseconds per frame
+  const real = 1000 / FPS;
+  if (live.came < 30) return 2 * real;
+  const average = (performance.now() - live.began) / (live.came - 9);
+  return Math.max(real, live.queue.length > 24 ? average * 0.9 : average);
+}
+let drawing = false;
+async function draw(now) {
+  requestAnimationFrame(draw);
+  if (!live.on || drawing || now < live.due || !live.queue.length) return;
+  drawing = true;
+  const step = pace();
+  live.due = Math.max(live.due + step, now);
+  try {
+    const picture = await live.queue.shift(), s = $("structure");
+    $("live").getContext("2d").drawImage(picture, 0, 0, 1280, 704); picture.close();
+    if (s.duration) { s.pause(); s.currentTime = Math.min(live.shown / FPS + 0.001, s.duration - 0.01); }
+    live.shown++;
+  } catch { /* a broken preview is skipped */ }
+  drawing = false;
+  if (state.output && !live.queue.length) finished();
+}
+requestAnimationFrame(draw);
+
+function finished() {
+  live.on = false;
+  const out = $("out"), s = $("structure");
+  out.src = state.output; state.output = null;
+  out.onloadeddata = () => {
+    out.hidden = false; $("live").hidden = true; $("outHint").hidden = true;
+    s.currentTime = out.currentTime = 0; s.play(); out.play(); showSplit(true);
+  };
+  out.ontimeupdate = () => { if (Math.abs(s.currentTime - out.currentTime) > 0.08) s.currentTime = out.currentTime; };
+}
+
+// ---- the structure under the finished video
+let at = 0;
+function showSplit(on) { $("under").hidden = $("split").hidden = !on; setSplit(on ? 0.12 : 0); if (!on) $("out").pause(); }
+function setSplit(x) {
+  at = Math.min(1, Math.max(0, x));
+  $("split").style.left = `${at * 100}%`; $("split").setAttribute("aria-valuenow", Math.round(at * 100));
+  $("under").style.clipPath = `inset(0 ${100 - at * 100}% 0 0)`;
+}
+(function under() {
+  requestAnimationFrame(under);
+  if ($("under").hidden || !$("structure").videoWidth) return;
+  const s = $("structure"), k = Math.max(1280 / s.videoWidth, 704 / s.videoHeight);
+  const w = s.videoWidth * k, h = s.videoHeight * k;
+  $("under").getContext("2d").drawImage(s, (1280 - w) / 2, (704 - h) / 2, w, h);
+})();
+$("split").onpointerdown = e => $("split").setPointerCapture(e.pointerId);
+$("split").onpointermove = e => {
+  if (!$("split").hasPointerCapture(e.pointerId)) return;
+  const r = $("screen").getBoundingClientRect(); setSplit((e.clientX - r.left) / r.width);
+};
+$("split").onkeydown = e => {
+  const move = { ArrowLeft: -0.05, ArrowRight: 0.05 }[e.key];
+  if (move) { e.preventDefault(); setSplit(at + move); }
+};
+
+// ---- the queue
+function stage(text) { $("stage").textContent = text; }
+function fill(x) { $("bar").style.clipPath = `inset(0 ${100 - 100 * x}% 0 0)`; }
+function count(done, total) { $("frames").textContent = done; $("of").textContent = total ? `of ${total} frames` : "frames"; }
+$("render").onclick = async () => {
+  if (state.running) { await fetch("/api/interrupt", { method: "POST" }); return; }
+  say(""); showSplit(false); $("render").disabled = true;
+  const model = choice("model"), role = choice("role");
+  const body = { structure: state.structure, prompt: $("prompt").value.trim(), variant: model === "offline" ? "offline" : "streaming",
+    fast: model === "fast", strength: Number($("strength").value), seed: Number($("seed").value) || 0, upscale: $("upscale").checked };
+  if (state.image) body[role] = state.image;
+  try {
+    const g = await (await fetch(`${ROOT}/graph`, { method: "POST", body: JSON.stringify(body) })).json();
+    if (g.error) throw new Error(g.error);
+    const r = await fetch("/api/prompt", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: g.prompt, client_id: client }) });
+    const queued = await r.json();
+    if (!r.ok) throw new Error(queued.error?.message || `ComfyUI did not take the job (${r.status}).`);
+    state.running = queued.prompt_id; state.output = null;
+    startLive(); count(0); fill(0); stage("waiting in the queue");
+  } catch (e) { say(e.message, true); }
+  ready();
+};
+function end(text, error) { state.running = null; stage(text); if (error) say(error, true); ready(); }
+const STAGES = { 1: "loading the models", 2: "loading the models", 3: "loading the models", 4: "reading the inputs",
+  5: "saving", 6: "loading the 4K model", 7: "saving" };
+
+function connect() {
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?clientId=${client}`);
+  ws.binaryType = "arraybuffer";
+  ws.onclose = () => setTimeout(connect, 1500);
+  let node = null;
+  ws.onmessage = e => {
+    if (typeof e.data !== "string") {  // a rendered frame: [event][type][JPEG]
+      const head = new DataView(e.data);
+      if (state.running && node === "4" && head.getUint32(0) === 1) arrive(new Blob([new Uint8Array(e.data, 8)], { type: "image/jpeg" }));
+      return;
+    }
+    const { type, data } = JSON.parse(e.data);
+    if (!state.running || (data?.prompt_id && data.prompt_id !== state.running)) return;
+    if (type === "executing" && data.node) { node = data.node; stage(STAGES[node] || "working"); }
+    else if (type === "progress" && (data.node === "4" || data.node === "6")) {
+      stage(data.node === "4" ? "rendering" : "drawing the 4K version"); count(data.value, data.max); fill(data.value / data.max);
+    } else if (type === "executed" && (data.node === "5" || data.node === "7")) {
+      const f = (data.output?.images || data.output?.videos || [])[0];
+      if (!f) return;
+      const url = `/api/view?${new URLSearchParams({ filename: f.filename, subfolder: f.subfolder || "", type: f.type || "output" })}`;
+      if (data.node === "5") state.output = url;
+      if (data.node === "5" && !live.queue.length) finished();
+      const link = Object.assign(document.createElement("a"), { href: url, download: f.filename, textContent: data.node === "5" ? "Download the video" : "Download the 4K version" });
+      if ($("msg").children.length) $("msg").append(" · "); else $("msg").textContent = "";
+      $("msg").append(link);
+    } else if (type === "execution_success") end("done");
+    else if (type === "execution_error") { live.on = false; end("failed", data.exception_message); }
+    else if (type === "execution_interrupted") { live.on = false; end("stopped"); }
+  };
+}
+connect();
+loadExamples().catch(() => say("ComfyUI does not answer. Is it still running?", true));
+</script>
+</body>
+</html>
